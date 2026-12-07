@@ -1,4 +1,4 @@
-export const CURRENT_REVISION = 13;
+export const CURRENT_REVISION = 14;
 // Once Home is the Hyle-space organization Pages root, all its project sites inherit hyle.space.
 export const ORIGIN = 'https://hyle.space/';
 export const LEGACY_ORG_PAGES = 'https://hyle-space.github.io/';
@@ -28,6 +28,8 @@ export const DIPLOMA_CLOUDFLARE = 'https://pweb-diploma.pages.dev/';
 export const DEPARTMENT_RESOURCE = { id:'department', title:'Кафедра', description:'Литература курсов кафедры: циклические ускорители, электронная оптика и физика пучков.', url:ORG_PAGES + 'Department/', category:'education', icon:'book', favorite:true };
 // Revision 11: the Helper of the Physics Faculty (literature by semester, own repository) joins Education.
 export const HELPER_RESOURCE = { id:'helper-ff', title:'Хелпер ФФ', description:'Литература физфака НГУ по семестрам и предметам.', url:ORG_PAGES + 'Helper_PF_NSU/', category:'education', icon:'book', favorite:true };
+export const PROJECTS_CATEGORY = { id:'projects', name:'Проекты', description:'Идеи, которые становятся проектами', icon:'code' };
+export const OPD_RESOURCE = { id:'opd-electricity', title:'ОПД · Электричество и магнетизм', description:'Интерактивная презентация для 4 класса: опыты, 3D-модели и викторина.', url:ORG_PAGES + 'NSU_FP_Y4_S1/opd/', category:PROJECTS_CATEGORY.id, icon:'book', favorite:false, mono:'ОПД' };
 // Revision 9: the seed sections get Russian names (only where the user kept the original name),
 // and the draft of the second semester says why it has no address yet.
 export const CATEGORY_RENAMES = { education:['Education','Учёба'], projects:['Projects','Проекты'], tools:['Tools','Инструменты'], links:['Links','Ссылки'], personal:['Personal','Личное'] };
@@ -51,7 +53,7 @@ export default {
   categories: [
     { id: 'education', name: 'Учёба', description: 'Учёба и материалы', icon: 'book' },
     DIPLOMA_CATEGORY,
-    { id: 'projects', name: 'Проекты', description: 'Идеи, которые становятся проектами', icon: 'code' },
+    PROJECTS_CATEGORY,
     { id: 'tools', name: 'Инструменты', description: 'Инструменты на каждый день', icon: 'tool' },
     { id: 'links', name: 'Ссылки', description: 'Полезное под рукой', icon: 'link' },
     { id: 'personal', name: 'Личное', description: 'Ваше личное пространство', icon: 'user' }
@@ -62,6 +64,7 @@ export default {
     DEPARTMENT_RESOURCE,
     ...DIPLOMA_RESOURCES,
     HELPER_RESOURCE,
+    OPD_RESOURCE,
     { id: 'github', title: 'GitHub', description: 'Репозитории, исходный код и новые идеи.', url: 'https://github.com/BelovVlad', category: 'links', icon: 'github', favorite: false }
   ],
   settings: { theme: 'dark', view: 'grid', newTab: true, showTasks: false },

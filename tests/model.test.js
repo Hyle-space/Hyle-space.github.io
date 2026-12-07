@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import defaults, { CURRENT_REVISION, DEPARTMENT_RESOURCE, DIPLOMA_URL, HELPER_RESOURCE } from '../config.js';
+import defaults, { CURRENT_REVISION, DEPARTMENT_RESOURCE, DIPLOMA_URL, HELPER_RESOURCE, OPD_RESOURCE } from '../config.js';
 import { clone, validateConfig, safeUrl, filterResources, moveResource, migrateConfig } from '../model.js';
 
 test('default config and JSON round-trip retain actual links and drafts', () => {
@@ -38,9 +38,29 @@ test('imports normalize optional settings and remove unknown properties', () => 
 test('reordering swaps category peers even if other categories are interleaved', () => {
   const config = clone(defaults); config.resources=config.resources.filter(r=>r.id!=='department'&&r.id!=='helper-ff'); config.resources.splice(1,0,config.resources.splice(2,1)[0]);
   assert.equal(moveResource(config,'nsu-s1',1),true);
-  assert.deepEqual(config.resources.map(r => r.id),['nsu-s2','diploma-materials','nsu-s1','github']);
+  assert.deepEqual(config.resources.map(r => r.id),['nsu-s2','diploma-materials','nsu-s1',OPD_RESOURCE.id,'github']);
   assert.equal(moveResource(config,'nsu-s1',1),false);
   assert.equal(moveResource(config,'missing',1),false);
+});
+
+test('revision 13 collections gain the OPD card without replacing a custom project section or link', () => {
+  const old = clone(defaults);
+  old.revision = 13;
+  old.categories.find(c => c.id === 'projects').id = 'my-projects';
+  old.resources = old.resources.filter(r => r.id !== OPD_RESOURCE.id);
+
+  const next = migrateConfig(validateConfig(old));
+  assert.deepEqual(next.categories, old.categories);
+  assert.deepEqual(next.resources.at(-1), {...OPD_RESOURCE, category:'my-projects'});
+  assert.equal(migrateConfig(next), next);
+
+  old.resources.push({...OPD_RESOURCE, id:'my-opd', category:'my-projects', title:'Моя презентация'});
+  assert.deepEqual(migrateConfig(validateConfig(old)).resources, old.resources);
+  old.categories = old.categories.filter(c => c.id !== 'my-projects');
+  old.resources.pop();
+  const restored = migrateConfig(validateConfig(old));
+  assert.equal(restored.categories.some(c => c.id === 'projects'), true);
+  assert.deepEqual(restored.resources.at(-1), OPD_RESOURCE);
 });
 
 test('old collections retire only the abandoned seed and preserve custom data', () => {
@@ -60,7 +80,7 @@ test('old collections retire only the abandoned seed and preserve custom data', 
 
 test('revision 2 collections gain Diploma without overwriting personal data or duplicating cards',()=>{
   const old=clone(defaults);old.revision=2;
-  old.categories=old.categories.filter(c=>c.id!=='diploma');old.resources=old.resources.filter(r=>r.category!=='diploma');
+  old.categories=old.categories.filter(c=>c.id!=='diploma');old.resources=old.resources.filter(r=>r.category!=='diploma' && r.id!==OPD_RESOURCE.id);
   old.resources[0].title='Мой семестр';old.todos=[{id:'task',text:'Сохранить меня',done:true}];
   const next=migrateConfig(old);
   assert.equal(next.categories.filter(c=>c.id==='diploma').length,1);

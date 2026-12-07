@@ -192,7 +192,11 @@ test('quiet home has one card per resource and no abandoned project or profile',
   await expect(page.locator('body')).not.toContainText('Влад');
   await expect(page.locator('.profile,.quiet-note,#quick-links,#favorites-section')).toHaveCount(0);
   await expect(page.locator('#tasks-widget')).toBeHidden();
-  await expect(page.locator('#navigation [data-category=projects]')).toHaveCount(0);
+  await expect(page.locator('#navigation [data-category=tools]')).toHaveCount(0);
+  await page.locator('#navigation [data-category=projects]').click();
+  await expect(page.locator('#resources .resource-card')).toHaveCount(1);
+  await expect(libraryCard(page,'opd-electricity').getByRole('link', {name:'ОПД · Электричество и магнетизм'}))
+    .toHaveAttribute('href','https://hyle.space/NSU_FP_Y4_S1/opd/');
 });
 
 test('existing browser collections migrate once without losing personal links or tasks',async ({page}) => {

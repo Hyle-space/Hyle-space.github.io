@@ -1,4 +1,4 @@
-import { CATEGORY_RENAMES, CURRENT_REVISION, DEPARTMENT_RESOURCE, HELPER_RESOURCE, LEGACY_ORG_PAGES, DRAFT_TEXT, DIPLOMA_CATEGORY, DIPLOMA_MOVED, DIPLOMA_OLD_TEXT, DIPLOMA_CLOUDFLARE, DIPLOMA_PUBLIC_COPY, DIPLOMA_RESOURCES, DIPLOMA_RETIRED, DIPLOMA_URL, FORMER_ORIGIN, ORIGIN, ORG_PAGES } from './config.js';
+import { CATEGORY_RENAMES, CURRENT_REVISION, DEPARTMENT_RESOURCE, HELPER_RESOURCE, LEGACY_ORG_PAGES, DRAFT_TEXT, DIPLOMA_CATEGORY, DIPLOMA_MOVED, DIPLOMA_OLD_TEXT, DIPLOMA_CLOUDFLARE, DIPLOMA_PUBLIC_COPY, DIPLOMA_RESOURCES, DIPLOMA_RETIRED, DIPLOMA_URL, FORMER_ORIGIN, OPD_RESOURCE, ORIGIN, ORG_PAGES, PROJECTS_CATEGORY } from './config.js';
 export const STORAGE_KEY = 'pweb.home.v1';
 export const ICONS = ['book', 'code', 'tool', 'link', 'user', 'pen', 'github', 'globe', 'folder', 'star'];
 export const clone = value => JSON.parse(JSON.stringify(value));
@@ -84,6 +84,12 @@ export function migrateConfig(config) {
     // without altering arbitrary external websites or user-defined categories.
     resources = resources.map(r => r.url.startsWith(LEGACY_ORG_PAGES)
       ? {...r,url:ORIGIN + r.url.slice(LEGACY_ORG_PAGES.length)} : r);
+  }
+  if (config.revision < 14 && !resources.some(r => r.id === OPD_RESOURCE.id || r.url === OPD_RESOURCE.url)) {
+    const category = categories.find(c => c.id === PROJECTS_CATEGORY.id)
+      ?? categories.find(c => c.name.toLocaleLowerCase('ru') === 'проекты');
+    if (!category) categories = [...categories, {...PROJECTS_CATEGORY}];
+    resources.push({...OPD_RESOURCE, category:category?.id ?? PROJECTS_CATEGORY.id});
   }
   return { ...config, revision:CURRENT_REVISION, categories, resources };
 }

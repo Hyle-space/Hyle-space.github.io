@@ -10,12 +10,13 @@ const nsu = process.env.PWEB_NSU_ROOT || fileURLToPath(new URL('../../NSU Y4 S1/
 const department = process.env.PWEB_DEPARTMENT_ROOT || fileURLToPath(new URL('../../Department/', import.meta.url));
 const mounts = {
   '/NSU_FP_Y4_S1/docs/': resolve(nsu, 'site', 'web'),
+  '/NSU_FP_Y4_S1/opd/': resolve(nsu, 'ОПД'),
   '/NSU_FP_Y4_S1/': nsu,
   '/Department/files/': department,
   '/Department/': resolve(department, 'site')
 };
 const port = Number(process.env.PORT || 43871);
-const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.json':'application/json; charset=utf-8', '.pdf':'application/pdf', '.webp':'image/webp', '.png':'image/png', '.webmanifest':'application/manifest+json', '.mjs':'text/javascript; charset=utf-8', '.woff2':'font/woff2', '.bcmap':'application/octet-stream' };
+const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.json':'application/json; charset=utf-8', '.pdf':'application/pdf', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.mp4':'video/mp4', '.webmanifest':'application/manifest+json', '.mjs':'text/javascript; charset=utf-8', '.woff2':'font/woff2', '.bcmap':'application/octet-stream' };
 const server = http.createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname), base = root;
